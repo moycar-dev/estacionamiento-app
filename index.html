@@ -209,6 +209,85 @@ textarea{min-height:90px;font-size:19px}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:16px;background:var(--soft);padding:2px 6px;border-radius:6px;word-break:break-all}
 #toast{position:fixed;left:50%;transform:translateX(-50%);width:min(528px, calc(100% - 32px));bottom:calc(92px + env(safe-area-inset-bottom));background:#111;color:#fff;padding:16px;border-radius:14px;font-size:19px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.show{opacity:1}
+
+/* ===== Pulido visual v1.9 ===== */
+:root{--ease-out:cubic-bezier(.2,.8,.2,1);--t-fast:120ms;--t-med:220ms;--t-slow:340ms}
+:focus-visible{outline:3px solid var(--anil);outline-offset:3px}
+button:focus:not(:focus-visible){outline:none}
+.hero{overflow:visible;background-color:var(--terra);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'%3E%3Cpath d='M4 40V22a24 24 0 0 1 48 0v18' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='3'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:right -8px bottom 18px;background-size:56px 40px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero-act{display:flex;gap:8px;flex:none}
+.icon-btn{position:relative;width:48px;height:48px;padding:0;border-radius:14px;display:inline-grid;place-items:center;flex:none;transition:transform var(--t-fast) ease,background-color var(--t-med) ease,box-shadow var(--t-fast) ease}
+.icon-btn svg{width:24px;height:24px}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.hb{border:0;background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.icon-btn.hb:hover{background:rgba(255,255,255,.24)}
+.icon-btn.lt{border:2px solid #E2B4A5;background:#fff;color:var(--terra);box-shadow:0 3px 0 #E2B4A5}
+.icon-btn.lt:active{transform:translateY(3px);box-shadow:none}
+.icon-btn .sdot{position:absolute;right:7px;top:7px;width:10px;height:10px;border-radius:50%;background:#9AA1A9;box-shadow:0 0 0 2px var(--terra)}
+.icon-btn.sync.ok .sdot{background:#7BD39B}.icon-btn.sync.warn .sdot{background:#F5C451}
+.icon-btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* tooltip real (no title): hover en compu y foco por teclado */
+[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);background:#2A1A12;color:#fff;font:600 14px/1.2 system-ui,sans-serif;padding:7px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity var(--t-fast) ease,transform var(--t-fast) ease;z-index:40}
+[data-tip-pos="bottom"]::after{bottom:auto;top:calc(100% + 10px);transform:translate(-50%,-4px)}
+@media (hover:hover){[data-tip]:hover::after{opacity:1;transform:translate(-50%,0)}}
+[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.sn{position:relative}
+/* navegación con píldora activa */
+nav button .nv{display:grid;place-items:center;width:64px;height:34px;border-radius:999px;transition:background-color var(--t-med) var(--ease-out),transform var(--t-med) var(--ease-out)}
+nav button.on .nv{background:var(--terra-soft);transform:scale(1.04)}
+nav button svg{transition:transform var(--t-fast) ease}
+/* ventana */
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-head .back{margin:4px 0 6px}
+.done svg .d1,.done svg .d2{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s var(--ease-out) forwards}
+.done svg .d2{animation-delay:.3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.done svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.den.bump .step-n input{animation:bump .22s var(--ease-out)}
+@keyframes bump{50%{transform:scale(1.18)}}
+#fTot b,#fSpan b{transition:color var(--t-med) ease}
+/* entrada escalonada */
+#main.fade{animation:none}
+#main.fade > *{animation:rise var(--t-slow) var(--ease-out) both;animation-delay:calc(var(--i, 0) * 45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+svg.chart rect{transform-box:fill-box;transform-origin:50% 100%;animation:grow .55s var(--ease-out) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.hbar .fill{animation:growx .6s var(--ease-out) both;transform-origin:left}
+@keyframes growx{from{transform:scaleX(0)}}
+/* tarjetas */
+.tile2{position:relative;overflow:hidden}
+.tile2::after{content:'';position:absolute;right:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+@media (hover:hover){.tile2:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(42,26,18,.18)}}
+.card,.card.c-g,.card.c-p,.card.c-c,.card.c-s{border-top:2px solid var(--line);box-shadow:0 1px 0 rgba(42,26,18,.04),0 8px 24px rgba(42,26,18,.05)}
+.ct{display:flex;align-items:center;gap:8px}
+.ct::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--terra)}
+.c-g .ct::before{background:var(--verde)}.c-p .ct::before{background:var(--anil)}.c-c .ct::before{background:var(--ocre)}.c-s .ct::before{background:var(--rosa)}
+@media (max-width:420px){.brand h1{font-size:24px}.logo{width:56px;height:56px}}
+.cmp:not(.up):not(.down){font-weight:500;font-size:15px}
+/* historial */
+.segbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:16px;margin-bottom:18px}
+.segbar .chip{border:0;background:transparent;min-height:46px;padding:6px 4px;font-size:16px;font-weight:600;border-radius:12px;color:var(--muted);transition:background-color var(--t-med) ease,color var(--t-med) ease}
+.segbar .chip.on{background:#fff;color:var(--terra);box-shadow:0 1px 3px rgba(42,26,18,.14)}
+.dgroup{margin-bottom:16px}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:700;color:var(--muted);margin:0 4px 8px}
+.dtot{color:var(--verde)}
+.hrow{gap:14px}
+.hrow .grow{flex:1;min-width:0}
+.kchip{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.kchip svg{width:22px;height:22px}
+.k-servicio.kchip{background:var(--anil-soft);color:var(--anil)}.k-cambio.kchip{background:var(--ocre-soft);color:#94640A}.k-ganancia.kchip{background:var(--verde-soft);color:var(--verde)}
+.recent .hrow{transition:background-color var(--t-fast) ease}
+@media (hover:hover){.recent .hrow:hover{background:var(--soft)}}
+.emptycard{text-align:center;background:#fff;border:2px dashed var(--line);border-radius:20px;padding:28px 18px}
+.emptycard .eicon{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--terra-soft);color:var(--terra);margin-bottom:10px}
+.emptycard .eicon svg{width:32px;height:32px}
+.emptycard .t{font-weight:800;font-size:20px}.emptycard .m{color:var(--muted);font-size:17px;margin-top:4px}
+#toast{transform:translate(-50%,12px);transition:opacity var(--t-med) ease,transform var(--t-med) var(--ease-out)}
+#toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#main.fade > *,svg.chart rect,.hbar .fill{animation:none!important}}
+
 /* computadora / tableta */
 @media (min-width:760px){
   main{--side:max(32px, calc((100% - 760px) / 2))}
@@ -226,16 +305,16 @@ textarea{min-height:90px;font-size:19px}
 <body>
 <main id="main"></main>
 <nav id="nav">
-  <button data-view="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
-  <button data-view="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>Historial</button>
-  <button data-view="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
+  <button data-view="inicio" class="on"><span class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
+  <button data-view="historial"><span class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>Historial</button>
+  <button data-view="dash"><span class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Resumen</button>
 </nav>
 <div id="screen" role="dialog" aria-modal="true"><div class="in" id="screenIn"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
-const VER = '1.8.1';
+const VER = '1.9.0';
 const KEY = 'estac-v1';
 const EQ = ['entrada', 'cajero', 'salida'];
 const DENOMS = [1, 2, 5, 10, 50];
@@ -248,7 +327,11 @@ const ICON = {
   servicio: SVG('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
   cambio: SVG('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
   ganancia: SVG('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
-  check: SVG('<circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/>'),
+  check: SVG('<circle class="d1" pathLength="1" cx="12" cy="12" r="10"/><path class="d2" pathLength="1" d="M7 12.5l3.2 3.2L17 9"/>'),
+  gear: SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  sync: SVG('<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>'),
+  close: SVG('<path d="M6 6l12 12M18 6L6 18"/>'),
+  inbox: SVG('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>'),
   back: SVG('<path d="M15 18l-6-6 6-6"/>'),
   go: SVG('<path d="M9 6l6 6-6 6"/>'),
   ok: SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
@@ -309,6 +392,17 @@ const fdate = (s) => { const d = parse(s); return DIAS[dow(s)] + ' ' + d.getDate
 const rel = (s) => { const n = diffDays(today(), s); return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : fdate(s); };
 const eqName = (k) => (S.config[k] && S.config[k].name) || k;
 const sum = (arr, f) => arr.reduce((a, r) => a + (Number(r[f]) || 0), 0);
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buzz(ms) { try { if (!REDUCED && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function countUp(root) {
+  if (REDUCED) return;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = Number(el.dataset.count) || 0; if (to <= 0) return;
+    const t0 = performance.now(), dur = 700;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = money(to * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 
@@ -321,12 +415,17 @@ function go(v) {
   document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   render(); $('#main').scrollTop = 0;
 }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && scr.classList.contains('open')) closeScreen(); });
 $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
 function render(quiet) {
   const v = { inicio: vInicio, historial: vHistorial, dash: vDash, ajustes: vAjustes }[view];
   const m = $('#main');
   m.innerHTML = v();
-  if (!quiet) { m.classList.remove('fade'); void m.offsetWidth; m.classList.add('fade'); }
+  if (!quiet) {
+    Array.from(m.children).forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));
+    m.classList.remove('fade'); void m.offsetWidth; m.classList.add('fade');
+    countUp(m);
+  }
 }
 
 /* ---------- estado de conexión, en palabras simples ---------- */
@@ -385,7 +484,11 @@ function vInicio() {
   const hc = hoy.filter(r => r.kind === 'cambio'), hg = hoy.filter(r => r.kind === 'ganancia');
   const urg = ritmos().filter(p => p.int !== undefined && p.left <= p.warn);
   const hour = Number(nowTime().slice(0, 2));
-  let h = '<div class="hero"><div class="brand">' + LOGO + '<div><div class="b1">Estacionamiento</div><h1>San Juan de Dios</h1></div></div>' +
+  const sOk = !S.set.url ? '' : syncing ? ' spin' : S.syncErr ? ' warn' : S.pend.length ? ' warn' : ' ok';
+  let h = '<div class="hero"><div class="hero-top"><div class="brand">' + LOGO + '<div><div class="b1">Estacionamiento</div><h1>San Juan de Dios</h1></div></div>' +
+    '<div class="hero-act">' +
+    (S.set.url ? '<button type="button" class="icon-btn hb sync' + sOk + '" id="hSync" aria-label="Sincronizar ahora" data-tip="Sincronizar ahora" data-tip-pos="bottom">' + ICON.sync + '<i class="sdot" aria-hidden="true"></i></button>' : '') +
+    '<button type="button" class="icon-btn hb" data-go="ajustes" aria-label="Abrir configuración" data-tip="Abrir configuración" data-tip-pos="bottom">' + ICON.gear + '</button></div></div>' +
     '<div class="greet">' + saludo() + '</div><div class="when"><div class="clock" id="clock">' + clockStr() + '</div><div class="date">' + fdate(t) + '</div></div>' +
     '<div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>' + statusLine() + adminNote();
 
@@ -420,7 +523,6 @@ function vInicio() {
   // Lo último
   const ult = sortRegs(R).slice(0, 3);
   if (ult.length) h += '<div class="sec"><span>Lo último</span><button class="link sm" data-go="historial">Ver todo</button></div><div class="recent">' + ult.map(line).join('') + '</div>';
-  h += '<div style="margin-top:22px;text-align:center"><button class="link" data-go="ajustes">' + SVG('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>') + 'Configuración</button></div>';
   return h;
 }
 
@@ -430,7 +532,8 @@ function line(r) {
   else if (r.kind === 'cambio') { t = 'Cambio al cajero'; amt = money(r.monto); }
   else { const g = /^acum:[a-z0-9]+:(\d+)$/.exec(r.type || ''); t = 'Ganancia' + (g ? ' · parte de ' + g[1] + ' días' : '') + (r.autos ? ' (' + r.autos + ' autos)' : ''); amt = money(r.monto); }
   const m = [rel(r.date) + (r.time ? ', ' + fmt12(r.time) : ''), r.by].filter(Boolean).map(esc).join(' · ');
-  return '<button class="row" type="button" data-edit="' + esc(r.id) + '"><span><div class="t">' + t + '</div><div class="m">' + m + '</div></span><span class="amt">' + amt + '</span></button>';
+  const m2 = [r.time ? fmt12(r.time) : '', r.by].filter(Boolean).map(esc).join(' · ');
+  return '<button class="row hrow" type="button" data-edit="' + esc(r.id) + '"><span class="kchip k-' + r.kind + '" aria-hidden="true">' + ICON[r.kind] + '</span><span class="grow"><div class="t">' + t + '</div><div class="m">' + (line.grouped ? m2 : m) + '</div></span><span class="amt">' + amt + '</span></button>';
 }
 function sortRegs(arr) { return arr.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.time || '').localeCompare(a.time || '') || (b.updatedAt || 0) - (a.updatedAt || 0)); }
 
@@ -440,8 +543,16 @@ function vHistorial() {
   R = sortRegs(R).slice(0, 200);
   const chip = (v, l) => '<button class="chip' + (H.kind === v ? ' on' : '') + '" data-h="' + v + '">' + l + '</button>';
   let h = '<div class="pagehead"><h1>Historial</h1><div class="date">Si algo quedó mal, tócalo para corregirlo o borrarlo.</div></div>';
-  h += '<div class="chips">' + chip('all', 'Todo') + chip('servicio', 'Servicios') + chip('cambio', 'Cambio') + chip('ganancia', 'Ganancias') + '</div>';
-  return h + (R.length ? R.map(line).join('') : '<div class="empty">Todavía no hay nada anotado aquí.</div>');
+  h += '<div class="segbar" role="group" aria-label="Filtrar por tipo">' + chip('all', 'Todo') + chip('servicio', 'Servicios') + chip('cambio', 'Cambio') + chip('ganancia', 'Ganancias') + '</div>';
+  if (!R.length) return h + '<div class="emptycard"><span class="eicon" aria-hidden="true">' + ICON.inbox + '</span><div class="t">' + (H.kind === 'all' ? 'Todavía no hay nada anotado' : 'No hay registros de este tipo') + '</div><div class="m">Lo que anoten en Inicio aparecerá aquí, ordenado por día.</div><button class="btn" type="button" data-go="inicio" style="margin-top:14px">Ir a anotar</button></div>';
+  const days = []; R.forEach(r => { const d = days[days.length - 1]; if (d && d.date === r.date) d.items.push(r); else days.push({ date: r.date, items: [r] }); });
+  line.grouped = true;
+  days.forEach(d => {
+    const tot = sum(d.items.filter(x => x.kind === 'ganancia'), 'monto');
+    h += '<section class="dgroup"><div class="dhead"><span>' + rel(d.date) + '</span>' + (tot ? '<span class="dtot">' + money(tot) + ' ganado</span>' : '') + '</div><div class="recent">' + d.items.map(line).join('') + '</div></section>';
+  });
+  line.grouped = false;
+  return h;
 }
 
 /* ---------- gráficas ---------- */
@@ -457,7 +568,7 @@ function vbars(data, color, soft, o) {
   data.forEach((d, i) => {
     const h = Math.max(d.v > 0 ? 3 : 0, (Hh - pt - pb) * d.v / max), x = i * bw + (bw - inner) / 2, y = Hh - pb - h;
     const fill = d.hi ? color : (d.est ? soft : color);
-    s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + inner.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + fill + '"' + (d.est ? ' stroke="' + color + '" stroke-dasharray="4 3" stroke-width="1.5"' : '') + (d.hi === false ? ' opacity=".45"' : '') + '><title>' + esc(d.t || d.s) + ': ' + money(d.v) + '</title></rect>';
+    s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + inner.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" style="animation-delay:' + Math.min(i * 14, 420) + 'ms" fill="' + fill + '"' + (d.est ? ' stroke="' + color + '" stroke-dasharray="4 3" stroke-width="1.5"' : '') + (d.hi === false ? ' opacity=".45"' : '') + '><title>' + esc(d.t || d.s) + ': ' + money(d.v) + '</title></rect>';
     if (o.values && d.v > 0) s += '<text x="' + (x + inner / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#2A1A12">' + kfmt(d.v) + '</text>';
     if (i % every === 0 || n <= 8) s += '<text x="' + (x + inner / 2).toFixed(1) + '" y="' + (Hh - 8) + '" font-size="13" text-anchor="middle" fill="#5E4B3E"' + (d.hi ? ' font-weight="800"' : '') + '>' + esc(d.s) + '</text>';
   });
@@ -489,7 +600,8 @@ function patron(byDate) {
   const allG = sg.reduce((a, b) => a + b, 0) / Math.max(1, daysG);
   return { g: sg.map((v, i) => ng[i] ? v / ng[i] : allG), c: sc.map((v, i) => nd[i] ? v / nd[i] : 0), daysG };
 }
-function cambioPct(now, prev) {
+function cambioPct(now, prev, ok) {
+  if (ok === false) return '<div class="cmp">Aún no hay suficientes datos del periodo anterior para comparar</div>';
   if (!prev) return '';
   const p = Math.round((now - prev) / prev * 100);
   if (p === 0) return '<div class="cmp">Igual que el periodo anterior</div>';
@@ -501,6 +613,7 @@ function vDash() {
   const n = D.n || 30, start = addDays(t, -(n - 1)), pStart = addDays(start, -n), pEnd = addDays(start, -1);
   const inR = (a, b) => all.filter(r => r.date >= a && r.date <= b);
   const R = inR(start, t), P = inR(pStart, pEnd);
+  const prevOk = new Set(P.map(r => r.date)).size >= Math.ceil(n * 0.5);
   const gTot = sum(R.filter(r => r.kind === 'ganancia'), 'monto'), gPrev = sum(P.filter(r => r.kind === 'ganancia'), 'monto');
   const cTot = sum(R.filter(r => r.kind === 'cambio'), 'monto'), cPrev = sum(P.filter(r => r.kind === 'cambio'), 'monto');
   const chip = (v, l) => '<button class="chip' + (n === v ? ' on' : '') + '" data-d="' + v + '">' + l + '</button>';
@@ -517,7 +630,7 @@ function vDash() {
   }
   const gDays = R.filter(r => r.kind === 'ganancia').map(r => r.date).filter((v, i, a) => a.indexOf(v) === i).length;
   const avgBar = step > 1 ? 0 : (gDays ? gTot / gDays : 0);
-  h += '<section class="card c-g"><div class="ct">Ganancia</div><div class="big-n">' + money(gTot) + '</div>' + cambioPct(gTot, gPrev) +
+  h += '<section class="card c-g"><div class="ct">Ganancia</div><div class="big-n" data-count="' + gTot + '">' + money(gTot) + '</div>' + cambioPct(gTot, gPrev, prevOk) +
     (gTot ? vbars(serie, '#2D6E3E', '#9CC6A6', { avg: avgBar, values: n <= 7, label: 'Ganancia por día' }) : '<div class="empty">Aún no hay ganancias anotadas.</div>') + '</section>';
 
   // proyección
@@ -532,7 +645,7 @@ function vDash() {
     let gProj = gMes, cProj = cMes;
     for (let d = hoyG ? addDays(t, 1) : t; d <= mEnd; d = addDays(d, 1)) { gProj += pt.g[dow(d)]; if (d > t) cProj += pt.c[dow(d)]; }
     const pct = gProj ? Math.min(100, gMes / gProj * 100) : 0;
-    h += '<p class="say">Si todo sigue igual, en <b>' + MESES[td.getMonth()] + '</b> se va a ganar cerca de</p><div class="big-n">' + money(gProj) + '</div>' +
+    h += '<p class="say">Si todo sigue igual, en <b>' + MESES[td.getMonth()] + '</b> se va a ganar cerca de</p><div class="big-n" data-count="' + gProj + '">' + money(gProj) + '</div>' +
       '<div class="prog" aria-hidden="true"><span style="width:' + pct.toFixed(1) + '%"></span></div><div class="small">Van ' + money(gMes) + ' hasta hoy · cambio estimado del mes: ' + money(cProj) + '</div>';
     const next = [];
     for (let i = 1; i <= 7; i++) { const d = addDays(t, i); next.push({ v: pt.c[dow(d)], s: DCORTO[dow(d)], t: fdate(d), est: true }); }
@@ -550,7 +663,7 @@ function vDash() {
   for (let i = 0; i < n; i++) cnt[dow(addDays(start, i))]++;
   R.filter(r => r.kind === 'cambio').forEach(r => { wc[dow(r.date)] += Number(r.monto) || 0; });
   const ac = wc.map((v, i) => cnt[i] ? v / cnt[i] : 0), mxc = Math.max(...ac);
-  h += '<section class="card c-c"><div class="ct">Cambio al cajero</div><div class="big-n">' + money(cTot) + '</div>' + cambioPct(cTot, cPrev);
+  h += '<section class="card c-c"><div class="ct">Cambio al cajero</div><div class="big-n" data-count="' + cTot + '">' + money(cTot) + '</div>' + cambioPct(cTot, cPrev, prevOk);
   if (cTot) h += '<p class="say">El día que más cambio se pone es el <b>' + DIAS[ac.indexOf(mxc)].toLowerCase() + '</b>.</p>' + vbars(ac.map((v, i) => ({ v, s: DCORTO[i], t: DIAS[i], hi: v === mxc ? true : false })), '#D99A1E', '#EBC26E', { values: true, label: 'Cambio promedio por día de la semana' }) + '<p class="small">Promedio por cada día de la semana.</p>';
   else h += '<div class="empty">Aún no hay cambio anotado.</div>';
   h += '</section>';
@@ -615,7 +728,7 @@ function startEdit(r) {
 }
 function drawStep() {
   const r = F.rec, back = '<button class="back" type="button" data-back>' + ICON.back + (F.step === 1 || (F.step === 3 && r.kind !== 'servicio') || !F.isNew ? 'Cancelar' : 'Regresar') + '</button>';
-  let h = back;
+  let h = '<div class="sheet-head">' + back + '<button type="button" class="icon-btn lt" data-close aria-label="Cerrar sin guardar" data-tip="Cerrar sin guardar">' + ICON.close + '</button></div>';
   if (F.step === 1) {
     h += '<div class="q">¿A qué equipo?</div>' + EQ.map(k => '<button class="choice" data-eq-pick="' + k + '">' + esc(eqName(k)) + '</button>').join('');
   } else if (F.step === 2) {
@@ -635,9 +748,9 @@ function drawStep() {
       const dn = r.denoms || {};
       h += '<div class="q">¿Cuántas monedas y billetes pusiste?</div>' +
         DENOMS.map(d => '<div class="den"><label for="d' + d + '">' + denLabel(d) + '</label><div class="step-n">' +
-          '<button type="button" class="sn" data-dec="' + d + '" aria-label="Quitar una">' + SVG('<path d="M5 12h14"/>') + '</button>' +
+          '<button type="button" class="sn" data-dec="' + d + '" aria-label="Quitar una de ' + denLabel(d).toLowerCase().replace(/^monedas/, 'moneda').replace(/^billetes/, 'billete') + '" data-tip="Quitar una">' + SVG('<path d="M5 12h14"/>') + '</button>' +
           '<input id="d' + d + '" data-den="' + d + '" type="number" inputmode="numeric" min="0" placeholder="0" value="' + esc(dn[d] ?? '') + '">' +
-          '<button type="button" class="sn" data-inc="' + d + '" aria-label="Agregar una">' + SVG('<path d="M12 5v14M5 12h14"/>') + '</button></div></div>').join('') +
+          '<button type="button" class="sn" data-inc="' + d + '" aria-label="Agregar una de ' + denLabel(d).toLowerCase().replace(/^monedas/, 'moneda').replace(/^billetes/, 'billete') + '" data-tip="Agregar una">' + SVG('<path d="M12 5v14M5 12h14"/>') + '</button></div></div>').join('') +
         '<div class="total" id="fTot">' + totalHTML(r.denoms ? null : r.monto) + '</div>' + more;
     } else {
       const grp = acumInfo(r);
@@ -693,6 +806,7 @@ function spanPreview() {
 }
 let undoId = null, doneTimer = null;
 function showDone(msg, canUndo) {
+  buzz(14);
   scrIn.innerHTML = '<div class="grab" aria-hidden="true"></div><div class="done">' + ICON.check + '<div class="q">' + esc(msg) + '</div><button class="btn" type="button" data-back>Listo</button>' +
     (canUndo ? '<button class="btn sec undo" type="button" data-undo>Deshacer</button>' : '') + '</div>';
   clearTimeout(doneTimer);
@@ -707,7 +821,7 @@ function totalHTML(oldMonto) {
 scr.addEventListener('input', (e) => { if (['fMo', 'fDesde', 'fHasta'].includes(e.target.id)) { if (F) { F.desde = ($('#fDesde') || {}).value || F.desde; F.hasta = ($('#fHasta') || {}).value || F.hasta; } spanPreview(); } if (e.target.dataset.den) $('#fTot').innerHTML = totalHTML(F && F.rec.denoms ? null : F && F.rec.monto); });
 scr.addEventListener('click', (e) => {
   const t = e.target;
-  if (t === scr) return closeScreen();
+  if (t === scr || t.closest('[data-close]')) return closeScreen();
   if (t.closest('[data-back]')) {
     if (!F || scrIn.querySelector('.done')) return closeScreen();
     if (F.isNew && F.step === 2) { F.step = 1; return drawStep(); }
@@ -723,6 +837,7 @@ scr.addEventListener('click', (e) => {
   if (inc || dec) {
     const i = $('#d' + (inc || dec).dataset[inc ? 'inc' : 'dec']);
     i.value = Math.max(0, (Number(i.value) || 0) + (inc ? 1 : -1)) || '';
+    buzz(6); i.closest('.den').classList.remove('bump'); void i.offsetWidth; i.closest('.den').classList.add('bump');
     $('#fTot').innerHTML = totalHTML(F.rec.denoms ? null : F.rec.monto); return;
   }
   if (t.closest('[data-save]')) return saveForm();
@@ -786,6 +901,7 @@ $('#main').addEventListener('click', (e) => {
   const t = e.target;
   const nw = t.closest('[data-new]'); if (nw) return startNew(nw.dataset.new);
   const ed = t.closest('[data-edit]'); if (ed) { const r = S.regs.find(x => x.id === ed.dataset.edit); if (r) startEdit(r); return; }
+  if (t.closest('#hSync')) return sync(true);
   const gv = t.closest('[data-go]'); if (gv) return go(gv.dataset.go);
   const dn = t.closest('[data-done]');
   if (dn) {
