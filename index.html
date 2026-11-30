@@ -288,6 +288,27 @@ svg.chart rect{transform-box:fill-box;transform-origin:50% 100%;animation:grow .
 #toast.show{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#main.fade > *,svg.chart rect,.hbar .fill{animation:none!important}}
 
+
+/* v1.9.1: nada se sale por los lados; la pantalla solo se mueve de arriba a abajo */
+main{overflow-x:hidden;overflow-x:clip;touch-action:pan-y pinch-zoom}
+html,body{touch-action:manipulation;overscroll-behavior:none}
+.hero-act [data-tip]::after{left:auto;right:0;transform:translate(0,-4px)}
+@media (hover:hover){.hero-act [data-tip]:hover::after{transform:translate(0,0)}}
+.hero-act [data-tip]:focus-visible::after{transform:translate(0,0)}
+[data-tip]::after{visibility:hidden}
+.hero-top .brand{flex:1 1 auto;min-width:0}
+details div[style*="grid"] > div{min-width:0}
+input[type=date],input[type=time]{min-width:0;width:100%;max-width:100%;-webkit-appearance:none;appearance:none;min-height:52px}
+#screen .in{overflow-x:hidden;overflow-x:clip;touch-action:pan-y pinch-zoom}
+.sn[data-inc]::after{left:auto;right:0;transform:translate(0,4px)}
+@media (hover:hover){.sn[data-inc]:hover::after{transform:translate(0,0)}}
+.sn[data-inc]:focus-visible::after{transform:translate(0,0)}
+@media (max-width:360px){.den label{white-space:normal;font-size:17px}.sn{width:44px;height:48px}.step-n{gap:4px}.step-n input{width:52px}}
+.brand h1{overflow-wrap:anywhere}
+@media (max-width:360px){.logo{width:48px;height:48px}.brand h1{font-size:21px}.brand{gap:10px}.icon-btn.hb{width:44px;height:44px}.hero-act{gap:6px}}
+@media (hover:hover){[data-tip]:hover::after{visibility:visible}}
+[data-tip]:focus-visible::after{visibility:visible}
+
 /* computadora / tableta */
 @media (min-width:760px){
   main{--side:max(32px, calc((100% - 760px) / 2))}
@@ -314,7 +335,7 @@ svg.chart rect{transform-box:fill-box;transform-origin:50% 100%;animation:grow .
 
 <script>
 'use strict';
-const VER = '1.9.0';
+const VER = '1.9.2';
 const KEY = 'estac-v1';
 const EQ = ['entrada', 'cajero', 'salida'];
 const DENOMS = [1, 2, 5, 10, 50];
