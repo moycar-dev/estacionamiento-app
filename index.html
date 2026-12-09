@@ -335,7 +335,7 @@ input[type=date],input[type=time]{min-width:0;width:100%;max-width:100%;-webkit-
 
 <script>
 'use strict';
-const VER = '1.9.2';
+const VER = '1.10.0';
 const KEY = 'estac-v1';
 const EQ = ['entrada', 'cajero', 'salida'];
 const DENOMS = [1, 2, 5, 10, 50];
@@ -515,10 +515,11 @@ function vInicio() {
 
   // Tu día: lo que normalmente se hace en un día, con su estado
   const items = [];
-  const lastT = (arr) => { const x = arr.slice().sort((a, b) => (b.time || '').localeCompare(a.time || ''))[0]; return x && x.time ? ' · ' + fmt12(x.time) : ''; };
+  const ceHoy = hc.length ? null : cambioEstimado(R, t), sugHoy = ceHoy && !ceHoy.falta ? sugerirCambio(ceHoy, t) : null;
+  const lastT =(arr) => { const x = arr.slice().sort((a, b) => (b.time || '').localeCompare(a.time || ''))[0]; return x && x.time ? ' · ' + fmt12(x.time) : ''; };
   items.push(hc.length
     ? { ok: true, k: 'cambio', t: 'Cambio al cajero', m: 'Puesto hoy: ' + money(sum(hc, 'monto')) + lastT(hc), act: '<button class="mini" data-new="cambio">+ Más</button>' }
-    : { ok: false, k: 'cambio', t: 'Poner cambio al cajero', m: 'Aún no se anota hoy' });
+    : { ok: false, k: 'cambio', t: 'Poner cambio al cajero', m: 'Aún no se anota hoy' + (sugHoy ? ' · Sugerido: ' + money(sugHoy.total) : '') });
   items.push(hg.length
     ? { ok: true, k: 'ganancia', t: 'Ganancia del día', m: 'Anotada: ' + money(sum(hg, 'monto')) + lastT(hg) }
     : { ok: false, k: 'ganancia', t: 'Anotar la ganancia del día', m: hour >= 18 ? 'Ya es hora de cerrar el día' : 'Se anota al cerrar el día', due: hour >= 18 });
@@ -629,6 +630,71 @@ function cambioPct(now, prev, ok) {
   return '<div class="cmp ' + (p > 0 ? 'up' : 'down') + '">' + (p > 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% ' + (p > 0 ? 'más' : 'menos') + ' que el periodo anterior</div>';
 }
 
+/* ---------- cambio sugerido ---------- */
+// Aprende de lo que ya se ha puesto en el cajero: promedio por día de la semana (mezclado con el promedio
+// general mientras haya pocos días), sin contar cargas excepcionales, y qué monedas se reponen más seguido.
+// Solo usa días ya terminados. No sabe cuánto cambio quedó en el cajero: estima lo que normalmente hace falta.
+const SUG_DIAS = 56;
+function cambioEstimado(regs, t) {
+  const cs = regs.filter(r => r.kind === 'cambio' && Number(r.monto) > 0 && r.date < t);
+  if (!cs.length) return { falta: 'Aún no hay cambio anotado.' };
+  const first = cs.reduce((m, r) => r.date < m ? r.date : m, cs[0].date);
+  const ini = first > addDays(t, -SUG_DIAS) ? first : addDays(t, -SUG_DIAS), fin = addDays(t, -1);
+  const reg = cs.filter(r => r.date >= ini), tot = {};
+  reg.forEach(r => { tot[r.date] = (tot[r.date] || 0) + Number(r.monto); });
+  const dias = Object.keys(tot), span = diffDays(fin, ini) + 1;
+  if (span < 14 || dias.length < 6) return { falta: 'Para sugerir cambio hacen falta al menos 14 días y 6 días con cambio anotado. Llevan ' + span + ' días y ' + dias.length + ' con cambio.' };
+  const tope = median(dias.map(d => tot[d])) * 4;
+  const raros = new Set(dias.filter(d => tot[d] > tope));
+  const nw = Array(7).fill(0), sw = Array(7).fill(0); let nT = 0, sT = 0;
+  for (let d = ini; d <= fin; d = addDays(d, 1)) {
+    if (raros.has(d)) continue;
+    const w = dow(d), v = tot[d] || 0; nw[w]++; sw[w] += v; nT++; sT += v;
+  }
+  const gen = nT ? sT / nT : 0;
+  const dia = sw.map((s, w) => { const k = Math.min(1, nw[w] / 8); return nw[w] ? k * (s / nw[w]) + (1 - k) * gen : gen; });
+  const val = {}, fechas = {}, pz = {}; let vt = 0;
+  reg.forEach(r => {
+    if (!r.denoms || raros.has(r.date)) return;
+    Object.keys(r.denoms).forEach(k => {
+      const c = Math.floor(Number(r.denoms[k]) || 0), d = Number(k);
+      if (c <= 0 || !DENOMS.includes(d)) return;
+      val[d] = (val[d] || 0) + c * d; vt += c * d; pz[d] = (pz[d] || 0) + c;
+      (fechas[d] = fechas[d] || new Set()).add(r.date);
+    });
+  });
+  const mix = {}; DENOMS.forEach(d => { mix[d] = vt ? (val[d] || 0) / vt : 0; });
+  const rank = DENOMS.filter(d => fechas[d]).map(d => ({ d, veces: fechas[d].size, pz: pz[d] / nT, ult: Array.from(fechas[d]).sort().pop() }))
+    .sort((a, b) => b.veces - a.veces || b.pz * b.d - a.pz * a.d);
+  return { dia, mix, rank, dias: nT, span, raros: Array.from(raros).sort().map(d => ({ d, v: tot[d] })) };
+}
+// Cuánto poner un día y en qué monedas (redondeado a piezas enteras).
+function sugerirCambio(est, date) {
+  const base = Math.round(est.dia[dow(date)] / 10) * 10, piezas = {}; let total = 0;
+  DENOMS.forEach(d => { const n = Math.round(base * est.mix[d] / d); if (n > 0) { piezas[d] = n; total += n * d; } });
+  return { total: total || base, piezas };
+}
+function piezaTxt(d, n) { return n + (d >= 50 ? (n === 1 ? ' billete' : ' billetes') : (n === 1 ? ' moneda' : ' monedas')) + ' de $' + d; }
+function cardCambioSug(ce, t, regs) {
+  let h = '<section class="card c-c"><div class="ct">Cambio sugerido</div>';
+  if (!ce || ce.falta) return h + '<p class="say">' + esc(ce ? ce.falta : '') + '</p></section>';
+  const nom = (d) => d === t ? 'hoy' : d === addDays(t, 1) ? 'mañana' : 'pasado mañana';
+  const d0 = regs.some(r => r.kind === 'cambio' && r.date === t) ? addDays(t, 1) : t, d1 = addDays(d0, 1);
+  const s0 = sugerirCambio(ce, d0), s1 = sugerirCambio(ce, d1);
+  h += '<p class="say">Para <b>' + nom(d0) + ', ' + DIAS[dow(d0)].toLowerCase() + '</b>, pon cerca de</p><div class="big-n" data-count="' + s0.total + '">' + money(s0.total) + '</div>';
+  h += DENOMS.filter(d => s0.piezas[d]).map(d => '<div class="row"><span><div class="t">' + piezaTxt(d, s0.piezas[d]) + '</div></span><span class="amt">' + money(s0.piezas[d] * d) + '</span></div>').join('');
+  h += '<p class="small" style="margin-top:10px">Para ' + nom(d1) + ' (' + DIAS[dow(d1)].toLowerCase() + '): cerca de ' + money(s1.total) + '.</p>';
+  if (ce.rank.length) {
+    const hace = (d) => { const n = diffDays(t, d); return n === 1 ? 'ayer' : 'hace ' + n + ' días'; };
+    const fmtN = (n) => n.toLocaleString('es-MX', { maximumFractionDigits: n >= 10 ? 0 : 1 });
+    h += '<h3>Qué monedas faltan más</h3>' + ce.rank.map((x, i) => '<div class="row"><span><div class="t">' + denLabel(x.d) + (i === 0 ? ' · <b>la que más falta</b>' : '') + '</div>' +
+      '<div class="m">Repuesta ' + x.veces + ' de ' + ce.dias + ' días · última vez ' + hace(x.ult) + '</div></span><span class="amt">~' + fmtN(x.pz) + ' por día</span></div>').join('');
+  }
+  h += '<p class="small" style="margin-top:12px">Se calcula con lo que has anotado en los últimos ' + ce.span + ' días. Es lo que normalmente se necesita ese día: no sabe cuánto cambio quedó en el cajero. "La que más falta" es la que se repone en más días.</p>';
+  if (ce.raros.length) h += '<p class="small">No cuenta cargas excepcionales: ' + ce.raros.map(x => fdate(x.d).toLowerCase() + ' (' + money(x.v) + ')').join(', ') + '.</p>';
+  return h + '</section>';
+}
+
 function vDash() {
   const t = today(), all = live(), byAll = porDia(all);
   const n = D.n || 30, start = addDays(t, -(n - 1)), pStart = addDays(start, -n), pEnd = addDays(start, -1);
@@ -655,7 +721,8 @@ function vDash() {
     (gTot ? vbars(serie, '#2D6E3E', '#9CC6A6', { avg: avgBar, values: n <= 7, label: 'Ganancia por día' }) : '<div class="empty">Aún no hay ganancias anotadas.</div>') + '</section>';
 
   // proyección
-  const pt = patron(byAll);
+  const pt = patron(byAll), ce = cambioEstimado(all, t);
+  if (pt && ce && !ce.falta) pt.c = ce.dia; // misma estimación de cambio en todo el resumen
   h += '<section class="card c-p"><div class="ct">Proyección</div>';
   if (!pt || pt.daysG < 7) {
     h += '<p class="say">Para calcular proyecciones se necesitan al menos 7 días de ganancia anotada.' + (pt ? ' Llevan ' + pt.daysG + '.' : '') + '</p>';
@@ -678,6 +745,8 @@ function vDash() {
     h += '<p class="small">Estimado con el promedio de cada día de la semana de las últimas 8 semanas. Entre más días anoten, más exacto.</p>';
   }
   h += '</section>';
+
+  h += cardCambioSug(ce, t, all);
 
   // cambio por día de la semana
   const cnt = Array(7).fill(0), wc = Array(7).fill(0);
@@ -767,6 +836,11 @@ function drawStep() {
       h += more;
     } else if (r.kind === 'cambio') {
       const dn = r.denoms || {};
+      const ce = F.isNew ? cambioEstimado(live(), r.date) : null, sg = ce && !ce.falta ? sugerirCambio(ce, r.date) : null;
+      F.sug = sg;
+      if (sg) h += '<div class="summary"><b>Sugerido para ' + (r.date === today() ? 'hoy' : fdate(r.date).toLowerCase()) + ': ' + money(sg.total) + '</b>' +
+        DENOMS.filter(d => sg.piezas[d]).map(d => '<span class="small">' + piezaTxt(d, sg.piezas[d]) + '</span>').join('<br>') +
+        '<br><button type="button" class="mini" data-usesug style="margin-top:10px">Usar lo sugerido</button></div>';
       h += '<div class="q">¿Cuántas monedas y billetes pusiste?</div>' +
         DENOMS.map(d => '<div class="den"><label for="d' + d + '">' + denLabel(d) + '</label><div class="step-n">' +
           '<button type="button" class="sn" data-dec="' + d + '" aria-label="Quitar una de ' + denLabel(d).toLowerCase().replace(/^monedas/, 'moneda').replace(/^billetes/, 'billete') + '" data-tip="Quitar una">' + SVG('<path d="M5 12h14"/>') + '</button>' +
@@ -860,6 +934,10 @@ scr.addEventListener('click', (e) => {
     i.value = Math.max(0, (Number(i.value) || 0) + (inc ? 1 : -1)) || '';
     buzz(6); i.closest('.den').classList.remove('bump'); void i.offsetWidth; i.closest('.den').classList.add('bump');
     $('#fTot').innerHTML = totalHTML(F.rec.denoms ? null : F.rec.monto); return;
+  }
+  if (t.closest('[data-usesug]') && F && F.sug) {
+    DENOMS.forEach(d => { const i = $('#d' + d); if (i) i.value = F.sug.piezas[d] || ''; });
+    buzz(6); $('#fTot').innerHTML = totalHTML(F.rec.denoms ? null : F.rec.monto); return;
   }
   if (t.closest('[data-save]')) return saveForm();
   if (t.closest('[data-undo]') && undoId) {
